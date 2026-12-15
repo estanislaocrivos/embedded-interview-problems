@@ -5,7 +5,7 @@
 
 int valid_tlv(const uint8_t* p, size_t n)
 {
-    while (n)
+    while (n != 0)
     {
         if (n < 2)
         {
