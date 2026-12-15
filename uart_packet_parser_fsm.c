@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define START_VAL          0xAA
+#define FRAME_START_VAL    0xAA
 #define MAX_PAYLOAD_LENGTH 16
 
 enum parser_state
@@ -27,7 +27,7 @@ int parser_feed(uint8_t byte)
     {
         case STATE_START:
         {
-            if (byte == START_VAL)
+            if (byte == FRAME_START_VAL)
             {
                 state = STATE_LENGTH;
             }
