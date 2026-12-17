@@ -71,11 +71,58 @@ Level: `Easy` · [Reference](https://embeddedinterview.com/topics/c-programming/
 
 ### My answer
 
-<!-- Write your answer here -->
+A static variable inside a function indicates that the variable can hold its value between calls (static storage).
+
+Static file-scoped variables or functions inside a `.c` file prevents them from being used/called from outside the file (internal linkage).
+
+In terms of placement in memory, a static variable is commonly placed in the `.data` section of the binary file if it has an initialization value (not zero). It is placed in the `.bss` section if it has not been initialized with a value (defualts to zero, because this section is filled with zeros at startup). A `static const` variable is stored in the `.rodata` (read-only data) section of the binary file.
 
 ### Review
 
-<!-- Claude review goes here -->
+**Verdict (v2):** Better. The memory placement is now correct. The answer still misses the standard terms and the initialization rules.
+
+**Fixed since v1:**
+
+- Each context now has its own sentence.
+- `.data`, `.bss` and `.rodata` are now correct.
+
+**Still to fix:**
+
+1. **Use the standard terms.** An interviewer expects these words:
+    - File scope: `static` gives **internal linkage**.
+    - Block scope: `static` gives **static storage duration**. The scope stays local. Only the lifetime changes.
+2. **Merge the two file-scope sentences.** Variables and functions follow the same rule: internal linkage. One sentence is enough.
+3. **"Static global" is a contradiction.** A `static` file-scope variable is not global. Write "file-scope variable".
+4. **Variables are not "called".** Write "other translation units cannot access the variable".
+5. **Missing facts about initialization.**
+    - The variable gets its initial value one time, before `main()`. It does not get it again on each call.
+    - The initializer must be a constant expression in C.
+6. **Memory placement is not specific to `static`.** Every object with static storage duration (also non-`static` globals) goes in `.data`, `.bss` or `.rodata`. Say "objects with static storage duration".
+7. **Optional detail for `.data`:** On an MCU, the initial values are stored in flash. The startup code copies them to RAM before `main()`.
+
+**Language and typos:**
+
+- "avoids the variable to be called" is not correct English. Write "prevents access to the variable from other files".
+- "defualts" → "defaults".
+- The third sentence has no final period.
+
+**Add for an embedded interview (strong points):**
+
+- A function with a `static` local variable is **not reentrant**. If an ISR and `main()` call the same function, the shared state can corrupt.
+- Use `static` at file scope to hide module state. This is the C way to get encapsulation (a "private" member).
+- Prefer `static` locals over globals to reduce scope. Big `static` buffers in a function also keep large objects off the stack.
+
+**MISRA C:2012 references:**
+
+- Rule 8.7: An object or function used in only one translation unit must not have external linkage. Use `static`.
+- Rule 8.8: Use the `static` specifier in all declarations of objects and functions with internal linkage.
+- Rule 8.9: Define an object at block scope if only one function uses it.
+
+**Optional (bonus):** C99 lets you write `void f(int a[static 10])`. This tells the compiler that `a` points to at least 10 elements. Few candidates know this context.
+
+**Model answer (short):**
+
+> `static` has two effects that depend on the context. At file scope, it gives a variable or function internal linkage, so other translation units cannot see it. At block scope, it gives a local variable static storage duration: the variable lives for the whole program, gets its initial value one time before `main()`, and keeps its value between calls. Static objects go in `.data` if they have a non-zero initializer, in `.bss` if not, and in `.rodata` if they are `const`. In embedded code, a `static` local makes the function non-reentrant, so be careful when an ISR shares it.
 
 ---
 
@@ -129,7 +176,7 @@ Level: `Easy` · [Reference](https://embeddedinterview.com/topics/c-programming/
 
 ## Q06
 
-**What does const int *p, int *const p and const int *const p mean?**
+**What does `const int *p`, `int *const p` and `const int *const p` mean?**
 
 Level: `Medium` · [Reference](https://embeddedinterview.com/topics/c-programming/what-does-const-int-p-int-const-p-and-const-int-const-p-mean/)
 
@@ -673,7 +720,7 @@ Level: `Easy` · [Reference](https://embeddedinterview.com/topics/c-programming/
 
 ## Q40
 
-**What is _Static_assert and why is it useful?**
+**What is \_Static_assert and why is it useful?**
 
 Level: `Medium` · [Reference](https://embeddedinterview.com/topics/c-programming/what-is-static-assert-and-why-is-it-useful/)
 
